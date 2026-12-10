@@ -61,11 +61,6 @@ export default function PrinterTestPage() {
   }
 
   async function printTest() {
-    if (status !== 'connected') {
-      await refreshNativeInfo()
-      addLog('cetak dibatalkan: Connect belum sukses; lihat diagnostik di atas')
-      return
-    }
     const jobId = `printer-test-${Date.now()}`
     const data = compose(initPrinter(), setAlign('center'), setBold(true), setText('IMIN PRINTER TEST\n'), setBold(false), setAlign('left'), setText(`${drawLine(32)}\n`), setText('Kolom kiri                 Rp 10.000\n'), setText('Qty 2                      Rp 20.000\n'), setText(`${drawLine(32)}\nTOTAL                      Rp 30.000\n`), feedAndCut(3))
     const result = await printer.printReceipt(data, jobId)

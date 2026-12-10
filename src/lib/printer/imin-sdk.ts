@@ -154,11 +154,6 @@ class IMinPrinter implements IMinPrinterSDK {
   }
 
   async print(data: Uint8Array): Promise<boolean> {
-    if (!this.connected) {
-      this.logError('Printer not connected')
-      return false
-    }
-
     try {
       this.log(`Printing ${data.length} bytes...`)
       
@@ -177,10 +172,6 @@ class IMinPrinter implements IMinPrinterSDK {
   }
 
   async printJob(jobId: string, data: Uint8Array): Promise<IMinPrintJobResult> {
-    if (!this.connected) {
-      return { ok: false, status: 'failed', error: 'Printer iMin belum terhubung', attempts: 0 }
-    }
-
     try {
       let binary = ''
       for (let offset = 0; offset < data.length; offset += 8192) {

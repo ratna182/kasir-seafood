@@ -200,40 +200,30 @@ class UnifiedPrinter {
   }
 
   async printReceipt(data: Uint8Array, jobId: string): Promise<IMinPrintJobResult | boolean> {
-    if (this.activePrinter !== 'imin') {
-      const saved = loadPrinterConfig()
-      if (saved?.connectionType === 'imin' && !(await this.connectImin())) {
-        return { ok: false, status: 'failed', error: 'Printer iMin belum terhubung', attempts: 0 }
-      }
+    if (this.activePrinter !== 'imin' && loadPrinterConfig()?.connectionType === 'imin') {
+      this.activePrinter = 'imin'
     }
     if (this.activePrinter === 'imin') return iminPrinter.printJob(jobId, data)
     return this.print(data)
   }
 
   private async printNow(data: Uint8Array): Promise<boolean> {
-    // The page can reload while the saved printer config remains available.
-    // Reconnect here instead of relying on a background effect finishing first.
+    // Native SPP opens its own socket per job; a failed connect probe must not block printing.
     if (!this.activePrinter) {
       const saved = loadPrinterConfig()
-      if (!saved || !(await this.connect(saved))) {
+      if (!saved) {
+        this.logError('No printer connected')
+        return false
+      }
+      if (saved.connectionType === 'imin') {
+        this.activePrinter = 'imin'
+      } else if (!(await this.connectBluetooth(saved))) {
         this.logError('No printer connected')
         return false
       }
     }
 
-    if (this.activePrinter === 'imin' && iminPrinter.status !== 'connected') {
-      if (!(await this.connectImin())) return false
-    }
-
-    if (!this.activePrinter) {
-      this.logError('No printer connected')
-      return false
-    }
-
-    if (this.activePrinter === 'imin') {
-      return iminPrinter.print(data)
-    }
-    
+    if (this.activePrinter === 'imin') return iminPrinter.print(data)
     return bluetoothPrinter.write(data)
   }
 

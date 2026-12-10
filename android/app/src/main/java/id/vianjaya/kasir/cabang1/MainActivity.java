@@ -41,7 +41,7 @@ public class MainActivity extends BridgeActivity {
     private static final String SERVICE_PACKAGE = "com.imin.printerservice";
     private static final String SERVICE_CLASS = "com.imin.printerservice.core.ApiAdapterManager.NeoPrinterService";
     private static final String SERVICE_ACTION = "com.imin.printerservice.NeoPrinterService";
-    private static final String CONNECT_TYPE = "sdk-default/unknown";
+    private static final String CONNECT_TYPE = "spp-rfcomm";
     private static final String PATH_SPP = "spp";
     private static final long CONNECT_TIMEOUT_MS = 5000L;
     private static final int MAX_PRINT_ATTEMPTS = 3;
